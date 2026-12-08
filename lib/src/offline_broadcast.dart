@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:ndk/entities.dart' show RelayBroadcastResponse;
+import 'package:ndk/entities.dart'
+    show ConnectionSource, RelayBroadcastResponse;
 import 'package:ndk/ndk.dart';
 import 'package:sembast/sembast.dart';
 import 'package:url_set_for_ndk/url_set_for_ndk.dart';
@@ -165,8 +166,23 @@ class OfflineBroadcast {
         )
         .distinct();
     return OfflineBroadcast(
-      broadcastFn: (event, relays) =>
-          ndk.broadcast.broadcast(nostrEvent: event, specificRelays: relays),
+      broadcastFn: (event, relays) {
+        // ndk gives a broadcast 1 s to connect, unless it joins a connection
+        // already being opened.
+        for (final relay in relays) {
+          ndk.relays
+              .connectRelay(
+                dirtyUrl: relay,
+                connectionSource: ConnectionSource.broadcastSpecific,
+                connectTimeout: 8,
+              )
+              .ignore();
+        }
+        return ndk.broadcast.broadcast(
+          nostrEvent: event,
+          specificRelays: relays,
+        );
+      },
       relayListFn: ndkUrlListFn(
         ndk,
         discoveryRelays: relayListDiscoveryRelays,

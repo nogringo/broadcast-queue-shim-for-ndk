@@ -1,3 +1,9 @@
+## 0.8.3
+
+- `OfflineBroadcast.withNdk` gives relays 8 seconds to connect instead of ndk's
+  1 second. Browsers delay new websockets while others are failing, so a relay
+  that was up could look inaccessible until the queue gave up on it.
+
 ## 0.8.2
 
 - Accept `url_set_for_ndk` 0.2.0 alongside 0.1, so the queue can be used with
